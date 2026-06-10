@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0f0f">
+<title>Season of Strength</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2e2e2e;
+    --accent: #c8f060;
+    --text: #f0f0f0;
+    --muted: #888;
+    --danger: #ff5555;
+    --chest: #3d9bff;
+    --row: #ff9f40;
+    --squat: #a78bfa;
+    --deadlift: #34d399;
+    --gdrive: #4285f4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 16px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header-left h1 {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .header-left h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .drive-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .drive-status.synced { border-color: #1e5128; color: #34d399; background: rgba(52,211,153,0.08); }
+  .drive-status.syncing { border-color: #2d3a6b; color: var(--gdrive); }
+  .drive-status.error { border-color: #5a1a1a; color: var(--danger); }
+  .drive-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 10px 16px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active { border-color: var(--accent); color: var(--accent); background: rgba(200,240,96,0.08); }
+  .tab[data-ex="Chest Press"].active    { border-color: var(--chest);    color: var(--chest);    background: rgba(61,155,255,0.08); }
+  .tab[data-ex="Single Arm Row"].active { border-color: var(--row);      color: var(--row);      background: rgba(255,159,64,0.08); }
+  .tab[data-ex="Squat"].active          { border-color: var(--squat);    color: var(--squat);    background: rgba(167,139,250,0.08); }
+  .tab[data-ex="Deadlift"].active       { border-color: var(--deadlift); color: var(--deadlift); background: rgba(52,211,153,0.08); }
+
+  main { padding: 16px; padding-bottom: 100px; }
+
+  /* ── Week strip ── */
+  .week-strip {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .week-strip::-webkit-scrollbar { display: none; }
+  .week-btn {
+    flex-shrink: 0;
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: all 0.15s;
+  }
+  .week-btn span { font-size: 9px; font-weight: 400; }
+  .week-btn.has-data { color: var(--text); border-color: #444; }
+  .week-btn.active { background: var(--accent); color: #0f0f0f; border-color: var(--accent); }
+  .week-btn.active span { color: #0f0f0f; }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* ── Entry card ── */
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .card-date { font-size: 13px; font-weight: 600; color: var(--text); }
+  .card-actions { display: flex; gap: 8px; }
+  .card-actions button {
+    background: none; border: none; cursor: pointer;
+    font-size: 16px; padding: 4px; border-radius: 6px;
+    transition: background 0.1s;
+  }
+  .card-actions button:hover { background: var(--surface2); }
+
+  .entry-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .entry-chip {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 6px 10px;
+    flex: 1;
+    min-width: 70px;
+  }
+  .chip-label {
+    font-size: 9px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    display: block; margin-bottom: 2px;
+  }
+  .chip-val { font-size: 15px; font-weight: 700; }
+  .score-chip { background: rgba(200,240,96,0.1); border: 1px solid rgba(200,240,96,0.2); }
+  .score-chip .chip-val { color: var(--accent); }
+
+  .arm-section { margin-bottom: 8px; }
+  .arm-label {
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* ── Empty ── */
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty .empty-icon { font-size: 36px; margin-bottom: 8px; }
+  .empty p { font-size: 14px; line-height: 1.5; }
+
+  /* ── Progress ── */
+  .progress-section { margin-bottom: 20px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--muted); margin-bottom: 6px;
+  }
+  .progress-bar-bg { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+
+  /* ── Workout tracker ── */
+  .workout-tracker {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+  .workout-tracker h4 { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .dot-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--surface2);
+    cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--muted);
+  }
+  .dot.done { background: var(--accent); border-color: var(--accent); color: #0f0f0f; }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed; bottom: 24px; right: 20px;
+    width: 58px; height: 58px; border-radius: 18px;
+    background: var(--accent); color: #0f0f0f; font-size: 28px;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 24px rgba(200,240,96,0.35);
+    transition: transform 0.15s; z-index: 20;
+  }
+  .fab:active { transform: scale(0.93); }
+
+  /* ── Overlays / Modals ── */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); z-index: 30;
+    align-items: flex-end; justify-content: center;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 20px 40px;
+    width: 100%; max-width: 520px;
+    max-height: 92dvh; overflow-y: auto;
+  }
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--border); border-radius: 2px;
+    margin: 0 auto 18px;
+  }
+  .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 18px; }
+
+  /* ── Form ── */
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .form-group input, .form-group select {
+    width: 100%; padding: 12px 14px;
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 15px;
+    outline: none; -webkit-appearance: none;
+    transition: border-color 0.15s;
+  }
+  /* date input styling on dark bg */
+  .form-group input[type="date"] {
+    color-scheme: dark;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-row { display: flex; gap: 10px; }
+  .form-row .form-group { flex: 1; }
+  .arm-divider {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px; margin: 16px 0 12px;
+  }
+
+  .btn-primary {
+    width: 100%; padding: 15px;
+    background: var(--accent); color: #0f0f0f;
+    font-size: 15px; font-weight: 800;
+    border: none; border-radius: 12px;
+    cursor: pointer; margin-top: 8px;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:active { opacity: 0.85; }
+  .btn-cancel {
+    width: 100%; padding: 13px;
+    background: transparent; color: var(--muted);
+    font-size: 14px; border: none; cursor: pointer; margin-top: 6px;
+  }
+  .btn-secondary {
+    width: 100%; padding: 13px;
+    background: var(--surface2); color: var(--text);
+    font-size: 14px; font-weight: 600;
+    border: 1px solid var(--border); border-radius: 12px;
+    cursor: pointer; margin-top: 6px;
+    transition: background 0.15s;
+  }
+
+  /* ── Delete confirm ── */
+  .delete-confirm {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%; max-width: 520px;
+    text-align: center;
+  }
+  .delete-confirm h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .delete-confirm p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+  .btn-danger {
+    width: 100%; padding: 14px;
+    background: var(--danger); color: #fff;
+    font-size: 15px; font-weight: 700;
+    border: none; border-radius: 12px;
+    cursor: pointer; margin-bottom: 10px;
+  }
+
+  /* ── Drive modal ── */
+  .drive-modal {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%; max-width: 520px;
+  }
+  .drive-modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .drive-modal p { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+  .drive-info {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .drive-info strong { color: var(--text); }
+  .sync-log {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    min-height: 48px;
+    font-family: monospace;
+    line-height: 1.6;
+  }
+  .btn-gdrive {
+    width: 100%; padding: 14px;
+    background: var(--gdrive); color: #fff;
+    font-size: 15px; font-weight: 700;
+    border: none; border-radius: 12px;
+    cursor: pointer; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-gdrive:disabled { opacity: 0.5; cursor: default; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Season of Strength · 2026</h1>
+    <h2 id="header-exercise">Chest Press</h2>
+  </div>
+  <div class="drive-status" id="drive-status-btn" title="Google Drive sync">
+    <div class="drive-dot"></div>
+    <span id="drive-status-text">Drive</span>
+  </div>
+</header>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" data-ex="Chest Press">Chest Press</button>
+  <button class="tab" data-ex="Single Arm Row">Single Arm Row</button>
+  <button class="tab" data-ex="Squat">Squat</button>
+  <button class="tab" data-ex="Deadlift">Deadlift</button>
+  <button class="tab" data-ex="Workouts">💪 Workouts</button>
+</div>
+
+<main id="main"></main>
+
+<button class="fab" id="fab">+</button>
+
+<!-- Add/Edit Modal -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <h3 id="modal-title">Log Entry</h3>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="overlay" id="del-overlay">
+  <div class="delete-confirm">
+    <div class="modal-handle"></div>
+    <h3>Delete this entry?</h3>
+    <p>This can't be undone.</p>
+    <button class="btn-danger" id="del-confirm-btn">Yes, delete</button>
+    <button class="btn-cancel" id="del-cancel-btn">Cancel</button>
+  </div>
+</div>
+
+<!-- Drive Modal -->
+<div class="overlay" id="drive-overlay">
+  <div class="drive-modal">
+    <div class="modal-handle"></div>
+    <h3>☁️ Google Drive Sync</h3>
+    <p>Your data is saved in <strong>strength-tracker-data.json</strong> in your Google Drive. It syncs automatically every time you log or edit an entry.</p>
+    <div class="drive-info" id="drive-info">
+      <strong>Status:</strong> checking…
+    </div>
+    <div class="sync-log" id="sync-log">Ready.</div>
+    <button class="btn-gdrive" id="drive-sync-now-btn">
+      🔄 Sync Now
+    </button>
+    <button class="btn-secondary" id="drive-restore-btn">
+      📥 Restore from Drive
+    </button>
+    <button class="btn-cancel" id="drive-close-btn">Close</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// CONFIG — paste your Google OAuth Client ID here
+// Get one free at: https://console.cloud.google.com
+// APIs & Services → Credentials → Create OAuth 2.0 Client ID
+// Application type: Web application
+// Authorized JS origins: add  file://  and your domain if hosting
+// ─────────────────────────────────────────────────────────────
+const GDRIVE_CLIENT_ID = '70604738788-r9bhn0bpgjh0vfspqovdecg1c9iun3gg.apps.googleusercontent.com';
+const GDRIVE_SCOPES    = 'https://www.googleapis.com/auth/drive.file';
+const GDRIVE_FILENAME  = 'strength-tracker-data.json';
+
+// ── Constants ─────────────────────────────────────────────────
+const UNILATERAL = ['Single Arm Row'];
+
+let state = {
+  activeEx:   'Chest Press',
+  activeWeek: 1,
+  editId:     null,
+  deleteId:   null,
+};
+
+// ── Local Storage ─────────────────────────────────────────────
+function loadData() {
+  try { return JSON.parse(localStorage.getItem('sos_data') || '{"entries":[],"workouts":[]}'); }
+  catch { return { entries: [], workouts: [] }; }
+}
+function saveData(data) {
+  localStorage.setItem('sos_data', JSON.stringify(data));
+}
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+// ── Today's date as YYYY-MM-DD ────────────────────────────────
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().slice(0, 10);
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[parseInt(m)-1]} ${parseInt(d)}, ${y}`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// GOOGLE DRIVE SYNC
+// Uses Google Identity Services (GIS) + Drive REST v3
+// ─────────────────────────────────────────────────────────────
+let gdriveToken     = null;
+let gdriveFolderIdOrRoot = null;  // we use appDataFolder? No — drive.file scope, root
+let gdriveFileId    = null;
+let syncInProgress  = false;
+
+function setDriveStatus(state, msg) {
+  const btn  = document.getElementById('drive-status-btn');
+  const text = document.getElementById('drive-status-text');
+  btn.className = 'drive-status ' + state;
+  text.textContent = msg;
+}
+
+function syncLog(msg) {
+  const el = document.getElementById('sync-log');
+  if (el) {
+    const ts = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    el.textContent = `[${ts}] ${msg}`;
+  }
+}
+
+// Load the GIS script lazily
+function loadGIS() {
+  return new Promise((resolve, reject) => {
+    if (window.google && window.google.accounts) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('Failed to load Google Identity Services'));
+    document.head.appendChild(s);
+  });
+}
+
+async function getAccessToken() {
+  if (GDRIVE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID_HERE') {
+    throw new Error('No Client ID configured. See setup instructions inside the Drive panel.');
+  }
+  await loadGIS();
+  return new Promise((resolve, reject) => {
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: GDRIVE_CLIENT_ID,
+      scope: GDRIVE_SCOPES,
+      callback: (resp) => {
+        if (resp.error) { reject(new Error(resp.error)); return; }
+        gdriveToken = resp.access_token;
+        resolve(resp.access_token);
+      }
+    });
+    client.requestAccessToken({ prompt: gdriveToken ? '' : 'consent' });
+  });
+}
+
+async function findDriveFile(token) {
+  const q = encodeURIComponent(`name='${GDRIVE_FILENAME}' and trashed=false`);
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  const json = await r.json();
+  return json.files && json.files.length ? json.files[0] : null;
+}
+
+async function uploadToDrive(token, data, fileId) {
+  const body = JSON.stringify(data);
+  const meta = { name: GDRIVE_FILENAME, mimeType: 'application/json' };
+
+  if (fileId) {
+    // Update existing
+    const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/related; boundary=bound' },
+      body: `--bound\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--bound\r\nContent-Type: application/json\r\n\r\n${body}\r\n--bound--`
+    });
+    return (await r.json()).id;
+  } else {
+    // Create new
+    const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/related; boundary=bound' },
+      body: `--bound\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--bound\r\nContent-Type: application/json\r\n\r\n${body}\r\n--bound--`
+    });
+    const json = await r.json();
+    return json.id;
+  }
+}
+
+async function downloadFromDrive(token, fileId) {
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return r.json();
+}
+
+async function syncToDrive(silent = false) {
+  if (syncInProgress) return;
+  syncInProgress = true;
+  if (!silent) setDriveStatus('syncing', 'Syncing…');
+  syncLog('Authenticating…');
+
+  try {
+    const token = await getAccessToken();
+    syncLog('Uploading data…');
+    const data  = loadData();
+    const existing = await findDriveFile(token);
+    gdriveFileId = existing ? existing.id : null;
+    gdriveFileId = await uploadToDrive(token, data, gdriveFileId);
+    const now = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+    setDriveStatus('synced', `Synced ${now}`);
+    syncLog(`✅ Saved to Drive as "${GDRIVE_FILENAME}"`);
+    updateDriveInfo(`Last synced at ${now}`);
+  } catch (err) {
+    setDriveStatus('error', 'Sync failed');
+    syncLog(`❌ ${err.message}`);
+    updateDriveInfo('Not synced — tap Sync Now to retry');
+  } finally {
+    syncInProgress = false;
+  }
+}
+
+async function restoreFromDrive() {
+  syncLog('Authenticating…');
+  try {
+    const token    = await getAccessToken();
+    const existing = await findDriveFile(token);
+    if (!existing) { syncLog('❌ No backup file found in Drive.'); return; }
+    syncLog('Downloading…');
+    const data = await downloadFromDrive(token, existing.id);
+    if (!data.entries) { syncLog('❌ Invalid backup file.'); return; }
+    saveData(data);
+    syncLog(`✅ Restored ${data.entries.length} entries from Drive.`);
+    render();
+  } catch (err) {
+    syncLog(`❌ ${err.message}`);
+  }
+}
+
+function updateDriveInfo(extra) {
+  const el = document.getElementById('drive-info');
+  if (!el) return;
+  const data = loadData();
+  const clientOk = GDRIVE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID_HERE';
+  el.innerHTML = `
+    <strong>File:</strong> ${GDRIVE_FILENAME}<br>
+    <strong>Entries:</strong> ${data.entries.length}<br>
+    <strong>Client ID:</strong> ${clientOk ? '✅ Configured' : '⚠️ Not set — see note below'}<br>
+    <strong>Drive:</strong> ${extra || 'Not synced yet'}
+  `;
+  if (!clientOk) {
+    el.innerHTML += `<br><br><span style="color:var(--accent)">ℹ️ To enable Drive sync, open this HTML file in a text editor and replace <code>YOUR_GOOGLE_CLIENT_ID_HERE</code> with your OAuth Client ID from <a href="https://console.cloud.google.com" target="_blank" style="color:var(--accent)">console.cloud.google.com</a>.</span>`;
+  }
+}
+
+// Auto-sync after any data change
+function saveAndSync(data) {
+  saveData(data);
+  syncToDrive(true);  // silent background sync
+}
+
+// ── Rendering ─────────────────────────────────────────────────
+function render() {
+  document.getElementById('header-exercise').textContent =
+    state.activeEx === 'Workouts' ? '💪 Workout Tracker' : state.activeEx;
+  renderTabs();
+  renderMain();
+}
+
+function renderTabs() {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.ex === state.activeEx);
+  });
+  document.getElementById('fab').style.display =
+    state.activeEx === 'Workouts' ? 'none' : 'flex';
+}
+
+function renderMain() {
+  const main = document.getElementById('main');
+  if (state.activeEx === 'Workouts') { renderWorkouts(main); return; }
+
+  const data    = loadData();
+  const isUni   = UNILATERAL.includes(state.activeEx);
+  const allEx   = data.entries.filter(e => e.exercise === state.activeEx);
+  const weeksWithData = new Set(allEx.map(e => e.week));
+  const pct = Math.min(100, Math.round((weeksWithData.size / 8) * 100));
+
+  let html = `
+    <div class="progress-section">
+      <div class="progress-label"><span>Progress</span><span>${weeksWithData.size}/8 weeks logged</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <p class="section-label">Week</p>
+    <div class="week-strip">
+  `;
+  for (let w = 1; w <= 8; w++) {
+    const lbl    = w <= 2 ? 'Start' : w <= 6 ? 'Build' : 'Finish';
+    const hasDot = weeksWithData.has(w) ? 'has-data' : '';
+    const active = state.activeWeek === w ? 'active' : '';
+    html += `<button class="week-btn ${hasDot} ${active}" data-week="${w}">${w}<span>${lbl}</span></button>`;
+  }
+  html += `</div><p class="section-label">Entries — Week ${state.activeWeek}</p>`;
+
+  const weekEntries = allEx
+    .filter(e => e.week === state.activeWeek)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
+
+  if (weekEntries.length === 0) {
+    html += `<div class="empty"><div class="empty-icon">📋</div><p>No entries for Week ${state.activeWeek} yet.<br>Tap + to log your first set.</p></div>`;
+  } else {
+    weekEntries.forEach(e => {
+      const dateLabel = fmtDate(e.date);
+      if (isUni) {
+        html += `<div class="entry-card">
+          <div class="card-header">
+            <span class="card-date">${dateLabel}</span>
+            <div class="card-actions">
+              <button onclick="openEdit('${e.id}')" title="Edit">✏️</button>
+              <button onclick="openDelete('${e.id}')" title="Delete">🗑️</button>
+            </div>
+          </div>
+          <div class="arm-section">
+            <div class="arm-label">Left Arm</div>
+            <div class="entry-row">
+              <div class="entry-chip"><span class="chip-label">Weight</span><span class="chip-val">${e.leftWeight} lbs</span></div>
+              <div class="entry-chip"><span class="chip-label">Reps</span><span class="chip-val">${e.leftReps}</span></div>
+              <div class="entry-chip score-chip"><span class="chip-label">Score</span><span class="chip-val">${e.leftWeight * e.leftReps}</span></div>
+            </div>
+          </div>
+          <div class="arm-section">
+            <div class="arm-label">Right Arm</div>
+            <div class="entry-row">
+              <div class="entry-chip"><span class="chip-label">Weight</span><span class="chip-val">${e.rightWeight} lbs</span></div>
+              <div class="entry-chip"><span class="chip-label">Reps</span><span class="chip-val">${e.rightReps}</span></div>
+              <div class="entry-chip score-chip"><span class="chip-label">Score</span><span class="chip-val">${e.rightWeight * e.rightReps}</span></div>
+            </div>
+          </div>
+        </div>`;
+      } else {
+        html += `<div class="entry-card">
+          <div class="card-header">
+            <span class="card-date">${dateLabel}</span>
+            <div class="card-actions">
+              <button onclick="openEdit('${e.id}')" title="Edit">✏️</button>
+              <button onclick="openDelete('${e.id}')" title="Delete">🗑️</button>
+            </div>
+          </div>
+          <div class="entry-row">
+            <div class="entry-chip"><span class="chip-label">Weight</span><span class="chip-val">${e.weight} lbs</span></div>
+            <div class="entry-chip"><span class="chip-label">Reps</span><span class="chip-val">${e.reps}</span></div>
+            <div class="entry-chip score-chip"><span class="chip-label">Strength Score</span><span class="chip-val">${e.weight * e.reps}</span></div>
+          </div>
+        </div>`;
+      }
+    });
+  }
+
+  main.innerHTML = html;
+  main.querySelectorAll('.week-btn').forEach(btn => {
+    btn.addEventListener('click', () => { state.activeWeek = parseInt(btn.dataset.week); render(); });
+  });
+}
+
+function renderWorkouts(main) {
+  const data     = loadData();
+  const done     = new Set(data.workouts || []);
+  const total    = 20;
+  const doneCount = done.size;
+  const pct      = Math.round((doneCount / total) * 100);
+
+  let html = `
+    <div class="progress-section">
+      <div class="progress-label"><span>Workout Tracker</span><span>${doneCount}/${total} complete</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="workout-tracker">
+      <h4>Complete 12–20 workouts over 8 weeks · tap to toggle</h4>
+      <div class="dot-grid">
+  `;
+  for (let i = 1; i <= total; i++) {
+    html += `<div class="${done.has(i) ? 'dot done' : 'dot'}" data-n="${i}">${i}</div>`;
+  }
+  html += `</div></div>`;
+  main.innerHTML = html;
+
+  main.querySelectorAll('.dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const n = parseInt(dot.dataset.n);
+      const d = loadData();
+      const s = new Set(d.workouts || []);
+      if (s.has(n)) s.delete(n); else s.add(n);
+      d.workouts = [...s];
+      saveAndSync(d);
+      render();
+    });
+  });
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+function openAdd() {
+  state.editId = null;
+  document.getElementById('modal-title').textContent = `Log ${state.activeEx}`;
+  buildForm(null);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openEdit(id) {
+  state.editId = id;
+  const entry = loadData().entries.find(e => e.id === id);
+  document.getElementById('modal-title').textContent = `Edit ${state.activeEx}`;
+  buildForm(entry);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function buildForm(entry) {
+  const isUni = UNILATERAL.includes(state.activeEx);
+  const e     = entry || {};
+  let weekOpts = '';
+  for (let w = 1; w <= 8; w++)
+    weekOpts += `<option value="${w}" ${(e.week || state.activeWeek) == w ? 'selected' : ''}>Week ${w}</option>`;
+
+  const dateVal = e.date || todayStr();
+
+  let html = `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="f-date" value="${dateVal}">
+      </div>
+      <div class="form-group">
+        <label>Week</label>
+        <select id="f-week">${weekOpts}</select>
+      </div>
+    </div>
+  `;
+
+  if (isUni) {
+    html += `
+      <div class="arm-divider">Left Arm</div>
+      <div class="form-row">
+        <div class="form-group"><label>Weight (lbs)</label><input type="number" id="f-lw" inputmode="decimal" placeholder="35" value="${e.leftWeight||''}"></div>
+        <div class="form-group"><label>Reps</label><input type="number" id="f-lr" inputmode="numeric" placeholder="10" value="${e.leftReps||''}"></div>
+      </div>
+      <div class="arm-divider">Right Arm</div>
+      <div class="form-row">
+        <div class="form-group"><label>Weight (lbs)</label><input type="number" id="f-rw" inputmode="decimal" placeholder="35" value="${e.rightWeight||''}"></div>
+        <div class="form-group"><label>Reps</label><input type="number" id="f-rr" inputmode="numeric" placeholder="10" value="${e.rightReps||''}"></div>
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="form-row">
+        <div class="form-group"><label>Weight (lbs)</label><input type="number" id="f-w" inputmode="decimal" placeholder="45" value="${e.weight||''}"></div>
+        <div class="form-group"><label>Reps</label><input type="number" id="f-r" inputmode="numeric" placeholder="10" value="${e.reps||''}"></div>
+      </div>
+    `;
+  }
+
+  html += `
+    <button class="btn-primary" id="modal-save">Save Entry</button>
+    <button class="btn-cancel" id="modal-cancel">Cancel</button>
+  `;
+
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-save').addEventListener('click', saveEntry);
+  document.getElementById('modal-cancel').addEventListener('click', closeModal);
+}
+
+function saveEntry() {
+  const isUni = UNILATERAL.includes(state.activeEx);
+  const week  = parseInt(document.getElementById('f-week').value);
+  const date  = document.getElementById('f-date').value;
+
+  let newEntry;
+  if (isUni) {
+    const lw = parseFloat(document.getElementById('f-lw').value);
+    const lr = parseInt(document.getElementById('f-lr').value);
+    const rw = parseFloat(document.getElementById('f-rw').value);
+    const rr = parseInt(document.getElementById('f-rr').value);
+    if (!lw || !lr || !rw || !rr) { alert('Fill in all fields.'); return; }
+    newEntry = { leftWeight: lw, leftReps: lr, rightWeight: rw, rightReps: rr };
+  } else {
+    const w = parseFloat(document.getElementById('f-w').value);
+    const r = parseInt(document.getElementById('f-r').value);
+    if (!w || !r) { alert('Fill in all fields.'); return; }
+    newEntry = { weight: w, reps: r };
+  }
+
+  const data = loadData();
+
+  if (state.editId) {
+    const idx = data.entries.findIndex(e => e.id === state.editId);
+    if (idx >= 0) data.entries[idx] = { ...data.entries[idx], ...newEntry, week, date };
+  } else {
+    data.entries.push({ id: genId(), exercise: state.activeEx, week, date, ts: Date.now(), ...newEntry });
+  }
+
+  saveAndSync(data);
+  state.activeWeek = week;
+  closeModal();
+  render();
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  state.editId = null;
+}
+
+// ── Delete ────────────────────────────────────────────────────
+function openDelete(id) {
+  state.deleteId = id;
+  document.getElementById('del-overlay').classList.add('open');
+}
+
+document.getElementById('del-confirm-btn').addEventListener('click', () => {
+  if (!state.deleteId) return;
+  const data = loadData();
+  data.entries = data.entries.filter(e => e.id !== state.deleteId);
+  state.deleteId = null;
+  document.getElementById('del-overlay').classList.remove('open');
+  saveAndSync(data);
+  render();
+});
+document.getElementById('del-cancel-btn').addEventListener('click', () => {
+  state.deleteId = null;
+  document.getElementById('del-overlay').classList.remove('open');
+});
+
+// ── Drive Modal ───────────────────────────────────────────────
+document.getElementById('drive-status-btn').addEventListener('click', () => {
+  updateDriveInfo(document.getElementById('drive-status-text').textContent);
+  document.getElementById('sync-log').textContent = 'Ready.';
+  document.getElementById('drive-overlay').classList.add('open');
+});
+document.getElementById('drive-close-btn').addEventListener('click', () => {
+  document.getElementById('drive-overlay').classList.remove('open');
+});
+document.getElementById('drive-sync-now-btn').addEventListener('click', () => {
+  syncToDrive(false);
+});
+document.getElementById('drive-restore-btn').addEventListener('click', () => {
+  restoreFromDrive();
+});
+
+// ── Tab & FAB bindings ────────────────────────────────────────
+document.getElementById('fab').addEventListener('click', openAdd);
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  state.activeEx = btn.dataset.ex;
+  state.activeWeek = 1;
+  render();
+});
+
+// overlay tap-to-close
+['modal-overlay','del-overlay','drive-overlay'].forEach(id => {
+  document.getElementById(id).addEventListener('click', (e) => {
+    if (e.target.id === id) {
+      if (id === 'modal-overlay') closeModal();
+      else {
+        document.getElementById(id).classList.remove('open');
+        if (id === 'del-overlay') state.deleteId = null;
+      }
+    }
+  });
+});
+
+// ── Init ──────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
