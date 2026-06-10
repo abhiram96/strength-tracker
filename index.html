@@ -2,407 +2,305 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f0f0f">
+<meta name="theme-color" content="#0a0a0a">
 <title>Season of Strength</title>
 <style>
-  :root {
-    --bg: #0f0f0f;
-    --surface: #1a1a1a;
-    --surface2: #242424;
-    --border: #2e2e2e;
-    --accent: #c8f060;
-    --text: #f0f0f0;
-    --muted: #888;
-    --danger: #ff5555;
-    --chest: #3d9bff;
-    --row: #ff9f40;
-    --squat: #a78bfa;
-    --deadlift: #34d399;
-    --gdrive: #4285f4;
-  }
+:root {
+  --bg: #0a0a0a;
+  --surface: #161616;
+  --surface2: #202020;
+  --border: #2a2a2a;
+  --text: #f0f0f0;
+  --muted: #666;
+  --muted2: #444;
+  --accent: #c8f060;
+  --danger: #ff4444;
+  --chest: #3d9bff;
+  --row: #ff9f40;
+  --squat: #a78bfa;
+  --deadlift: #34d399;
+  --overview: #f472b6;
+  --workouts: #fb923c;
+  --gdrive: #4285f4;
+  --nav-h: 64px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); color: var(--text); font-family: 'Helvetica Neue', Arial, sans-serif; display: flex; flex-direction: column; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+/* ── HEADER ── */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 10px; flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+.hdr-left { display: flex; align-items: center; gap: 10px; }
+.hdr-icon {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.hdr-title { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 1px; }
+.hdr-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.drive-btn {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--muted); cursor: pointer;
+  padding: 6px 10px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface);
+  white-space: nowrap; transition: all 0.15s;
+}
+.drive-btn.synced { border-color: #1e5128; color: #34d399; background: rgba(52,211,153,0.08); }
+.drive-btn.syncing { color: var(--gdrive); border-color: #2d3a6b; }
+.drive-btn.error { color: var(--danger); border-color: #5a1a1a; }
+.drive-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    min-height: 100dvh;
-    -webkit-tap-highlight-color: transparent;
-  }
+/* ── MAIN SCROLL AREA ── */
+main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 0 calc(var(--nav-h) + 16px); }
 
-  /* ── Header ── */
-  header {
-    padding: 16px 16px 10px;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-  }
-  .header-left h1 {
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 2px;
-  }
-  .header-left h2 {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--accent);
-    letter-spacing: -0.02em;
-  }
-  .drive-status {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: var(--muted);
-    cursor: pointer;
-    padding: 6px 10px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-  .drive-status.synced { border-color: #1e5128; color: #34d399; background: rgba(52,211,153,0.08); }
-  .drive-status.syncing { border-color: #2d3a6b; color: var(--gdrive); }
-  .drive-status.error { border-color: #5a1a1a; color: var(--danger); }
-  .drive-dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-    flex-shrink: 0;
-  }
+/* ── BOTTOM NAV ── */
+nav {
+  height: var(--nav-h); flex-shrink: 0;
+  display: flex; border-top: 1px solid var(--border);
+  background: var(--bg); position: relative; z-index: 10;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; cursor: pointer;
+  background: none; border: none; color: var(--muted);
+  font-size: 10px; font-weight: 600; letter-spacing: 0.05em;
+  transition: color 0.15s; padding: 0;
+}
+.nav-btn svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn[data-ex="Chest Press"].active  { color: var(--chest); }
+.nav-btn[data-ex="Single Arm Row"].active { color: var(--row); }
+.nav-btn[data-ex="Squat"].active        { color: var(--squat); }
+.nav-btn[data-ex="Deadlift"].active     { color: var(--deadlift); }
+.nav-btn[data-ex="Overview"].active     { color: var(--overview); }
+.nav-btn[data-ex="Workouts"].active     { color: var(--workouts); }
 
-  /* ── Tabs ── */
-  .tabs {
-    display: flex;
-    gap: 4px;
-    padding: 10px 16px 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab {
-    flex-shrink: 0;
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    border: 1.5px solid var(--border);
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .tab.active { border-color: var(--accent); color: var(--accent); background: rgba(200,240,96,0.08); }
-  .tab[data-ex="Chest Press"].active    { border-color: var(--chest);    color: var(--chest);    background: rgba(61,155,255,0.08); }
-  .tab[data-ex="Single Arm Row"].active { border-color: var(--row);      color: var(--row);      background: rgba(255,159,64,0.08); }
-  .tab[data-ex="Squat"].active          { border-color: var(--squat);    color: var(--squat);    background: rgba(167,139,250,0.08); }
-  .tab[data-ex="Deadlift"].active       { border-color: var(--deadlift); color: var(--deadlift); background: rgba(52,211,153,0.08); }
+/* ── FAB ── */
+.fab {
+  position: fixed; bottom: calc(var(--nav-h) + 14px); right: 16px;
+  width: 52px; height: 52px; border-radius: 16px;
+  background: var(--accent); color: #0a0a0a; font-size: 26px;
+  border: none; cursor: pointer; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(200,240,96,0.3);
+  transition: transform 0.12s;
+}
+.fab:active { transform: scale(0.91); }
 
-  main { padding: 16px; padding-bottom: 100px; }
+/* ── SECTION PADDING ── */
+.page { padding: 14px 14px 0; }
 
-  /* ── Week strip ── */
-  .week-strip {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 20px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .week-strip::-webkit-scrollbar { display: none; }
-  .week-btn {
-    flex-shrink: 0;
-    width: 48px; height: 48px;
-    border-radius: 12px;
-    border: 1.5px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    transition: all 0.15s;
-  }
-  .week-btn span { font-size: 9px; font-weight: 400; }
-  .week-btn.has-data { color: var(--text); border-color: #444; }
-  .week-btn.active { background: var(--accent); color: #0f0f0f; border-color: var(--accent); }
-  .week-btn.active span { color: #0f0f0f; }
+/* ── WEEK TIMELINE ── */
+.week-timeline {
+  display: flex; gap: 0; margin: 12px 0 16px;
+  background: var(--surface); border-radius: 14px;
+  overflow: hidden; border: 1px solid var(--border);
+}
+.wt-cell {
+  flex: 1; padding: 10px 4px 8px; text-align: center;
+  cursor: pointer; transition: background 0.12s;
+  position: relative; border: none; background: none;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.wt-cell + .wt-cell { border-left: 1px solid var(--border); }
+.wt-num { font-size: 13px; font-weight: 800; color: var(--muted); line-height: 1; }
+.wt-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); }
+.wt-cell.has-data .wt-dot { background: currentColor; opacity: 0.6; }
+.wt-cell.active { background: var(--surface2); }
+.wt-cell.active .wt-num { color: var(--text); }
+.wt-cell.active .wt-dot { opacity: 1; background: currentColor; }
+.wt-phase { font-size: 8px; color: var(--muted2); letter-spacing: 0.05em; text-transform: uppercase; }
+.wt-cell.active .wt-phase { color: var(--muted); }
 
-  .section-label {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 10px;
-  }
+/* ── ENTRY LIST ── */
+.entries-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.entries-title { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.entry-count { font-size: 11px; color: var(--muted2); }
 
-  /* ── Entry card ── */
-  .entry-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 10px;
-  }
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .card-date { font-size: 13px; font-weight: 600; color: var(--text); }
-  .card-actions { display: flex; gap: 8px; }
-  .card-actions button {
-    background: none; border: none; cursor: pointer;
-    font-size: 16px; padding: 4px; border-radius: 6px;
-    transition: background 0.1s;
-  }
-  .card-actions button:hover { background: var(--surface2); }
+.entry-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+.entry-card-left { flex: 1; min-width: 0; }
+.entry-date-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.entry-date { font-size: 12px; font-weight: 600; color: var(--text); }
+.arm-tag {
+  font-size: 10px; font-weight: 700; padding: 2px 7px;
+  border-radius: 5px; background: rgba(255,159,64,0.15); color: var(--row);
+}
+.entry-stats { display: flex; gap: 6px; }
+.stat-pill {
+  background: var(--surface2); border-radius: 7px;
+  padding: 5px 9px; display: flex; flex-direction: column; align-items: center;
+}
+.stat-pill .sv { font-size: 14px; font-weight: 800; line-height: 1; }
+.stat-pill .sl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1px; }
+.score-pill { background: rgba(200,240,96,0.08); border: 1px solid rgba(200,240,96,0.15); }
+.score-pill .sv { color: var(--accent); }
+.entry-card-right { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.icon-btn {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--surface2); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
 
-  .entry-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .entry-chip {
-    background: var(--surface2);
-    border-radius: 8px;
-    padding: 6px 10px;
-    flex: 1;
-    min-width: 70px;
-  }
-  .chip-label {
-    font-size: 9px; color: var(--muted);
-    text-transform: uppercase; letter-spacing: 0.08em;
-    display: block; margin-bottom: 2px;
-  }
-  .chip-val { font-size: 15px; font-weight: 700; }
-  .score-chip { background: rgba(200,240,96,0.1); border: 1px solid rgba(200,240,96,0.2); }
-  .score-chip .chip-val { color: var(--accent); }
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 36px 20px; color: var(--muted); }
+.empty-icon { font-size: 40px; margin-bottom: 8px; }
+.empty p { font-size: 14px; line-height: 1.6; }
 
-  .arm-section { margin-bottom: 8px; }
-  .arm-label {
-    font-size: 10px; color: var(--muted);
-    letter-spacing: 0.1em; text-transform: uppercase;
-    margin-bottom: 4px;
-  }
+/* ── OVERVIEW ── */
+.overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.ov-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px; cursor: pointer;
+  transition: border-color 0.15s;
+}
+.ov-card:hover { border-color: var(--muted2); }
+.ov-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ov-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.ov-name { font-size: 12px; font-weight: 700; }
+.ov-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.mini-chart { width: 100%; height: 40px; display: block; }
+.ov-best { margin-top: 8px; font-size: 11px; color: var(--muted); }
+.ov-best strong { color: var(--text); font-size: 13px; }
+.ov-progress-wrap { margin-top: 10px; }
+.ov-prog-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+.ov-prog-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
 
-  /* ── Empty ── */
-  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
-  .empty .empty-icon { font-size: 36px; margin-bottom: 8px; }
-  .empty p { font-size: 14px; line-height: 1.5; }
+/* Total summary card */
+.summary-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 14px;
+  display: flex; gap: 0;
+}
+.summary-stat { flex: 1; text-align: center; }
+.summary-stat + .summary-stat { border-left: 1px solid var(--border); }
+.ss-val { font-size: 22px; font-weight: 800; color: var(--accent); }
+.ss-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
 
-  /* ── Progress ── */
-  .progress-section { margin-bottom: 20px; }
-  .progress-label {
-    display: flex; justify-content: space-between;
-    font-size: 12px; color: var(--muted); margin-bottom: 6px;
-  }
-  .progress-bar-bg { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
-  .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+/* ── WORKOUTS ── */
+.wk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.wk-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.wk-count { font-size: 22px; font-weight: 800; color: var(--workouts); }
+.wk-sub { font-size: 10px; color: var(--muted); }
+.dot-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.dot {
+  width: 36px; height: 36px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--surface2);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--muted); transition: all 0.15s;
+}
+.dot.done { background: var(--workouts); border-color: var(--workouts); color: #fff; }
+.prog-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.prog-bar-bg { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.prog-bar-fill { height: 100%; background: var(--workouts); border-radius: 4px; transition: width 0.4s; }
+.prog-pct { font-size: 13px; font-weight: 800; color: var(--workouts); min-width: 36px; text-align: right; }
 
-  /* ── Workout tracker ── */
-  .workout-tracker {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 20px;
-  }
-  .workout-tracker h4 { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
-  .dot-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-  .dot {
-    width: 28px; height: 28px; border-radius: 50%;
-    border: 2px solid var(--border); background: var(--surface2);
-    cursor: pointer; transition: all 0.15s;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700; color: var(--muted);
-  }
-  .dot.done { background: var(--accent); border-color: var(--accent); color: #0f0f0f; }
+/* ── OVERLAYS ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8); z-index: 50;
+  align-items: flex-end; justify-content: center;
+}
+.overlay.open { display: flex; }
+.sheet {
+  background: var(--surface); border-radius: 20px 20px 0 0;
+  padding: 20px 18px 40px; width: 100%; max-width: 520px;
+  max-height: 90dvh; overflow-y: auto;
+}
+.sheet-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+.sheet h3 { font-size: 17px; font-weight: 800; margin-bottom: 16px; }
 
-  /* ── FAB ── */
-  .fab {
-    position: fixed; bottom: 24px; right: 20px;
-    width: 58px; height: 58px; border-radius: 18px;
-    background: var(--accent); color: #0f0f0f; font-size: 28px;
-    border: none; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 24px rgba(200,240,96,0.35);
-    transition: transform 0.15s; z-index: 20;
-  }
-  .fab:active { transform: scale(0.93); }
-
-  /* ── Overlays / Modals ── */
-  .overlay {
-    display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.75); z-index: 30;
-    align-items: flex-end; justify-content: center;
-  }
-  .overlay.open { display: flex; }
-  .modal {
-    background: var(--surface);
-    border-radius: 20px 20px 0 0;
-    padding: 20px 20px 40px;
-    width: 100%; max-width: 520px;
-    max-height: 92dvh; overflow-y: auto;
-  }
-  .modal-handle {
-    width: 36px; height: 4px;
-    background: var(--border); border-radius: 2px;
-    margin: 0 auto 18px;
-  }
-  .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 18px; }
-
-  /* ── Form ── */
-  .form-group { margin-bottom: 14px; }
-  .form-group label {
-    display: block; font-size: 11px;
-    text-transform: uppercase; letter-spacing: 0.1em;
-    color: var(--muted); margin-bottom: 6px;
-  }
-  .form-group input, .form-group select {
-    width: 100%; padding: 12px 14px;
-    background: var(--surface2); border: 1.5px solid var(--border);
-    border-radius: 10px; color: var(--text); font-size: 15px;
-    outline: none; -webkit-appearance: none;
-    transition: border-color 0.15s;
-  }
-  /* date input styling on dark bg */
-  .form-group input[type="date"] {
-    color-scheme: dark;
-  }
-  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
-  .form-row { display: flex; gap: 10px; }
-  .form-row .form-group { flex: 1; }
-  .arm-divider {
-    font-size: 11px; text-transform: uppercase;
-    letter-spacing: 0.1em; color: var(--muted);
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 6px; margin: 16px 0 12px;
-  }
-
-  .btn-primary {
-    width: 100%; padding: 15px;
-    background: var(--accent); color: #0f0f0f;
-    font-size: 15px; font-weight: 800;
-    border: none; border-radius: 12px;
-    cursor: pointer; margin-top: 8px;
-    transition: opacity 0.15s;
-  }
-  .btn-primary:active { opacity: 0.85; }
-  .btn-cancel {
-    width: 100%; padding: 13px;
-    background: transparent; color: var(--muted);
-    font-size: 14px; border: none; cursor: pointer; margin-top: 6px;
-  }
-  .btn-secondary {
-    width: 100%; padding: 13px;
-    background: var(--surface2); color: var(--text);
-    font-size: 14px; font-weight: 600;
-    border: 1px solid var(--border); border-radius: 12px;
-    cursor: pointer; margin-top: 6px;
-    transition: background 0.15s;
-  }
-
-  /* ── Delete confirm ── */
-  .delete-confirm {
-    background: var(--surface);
-    border-radius: 20px 20px 0 0;
-    padding: 24px 20px 40px;
-    width: 100%; max-width: 520px;
-    text-align: center;
-  }
-  .delete-confirm h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-  .delete-confirm p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
-  .btn-danger {
-    width: 100%; padding: 14px;
-    background: var(--danger); color: #fff;
-    font-size: 15px; font-weight: 700;
-    border: none; border-radius: 12px;
-    cursor: pointer; margin-bottom: 10px;
-  }
-
-  /* ── Drive modal ── */
-  .drive-modal {
-    background: var(--surface);
-    border-radius: 20px 20px 0 0;
-    padding: 24px 20px 40px;
-    width: 100%; max-width: 520px;
-  }
-  .drive-modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-  .drive-modal p { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
-  .drive-info {
-    background: var(--surface2);
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 13px;
-    color: var(--muted);
-    margin-bottom: 16px;
-    line-height: 1.6;
-  }
-  .drive-info strong { color: var(--text); }
-  .sync-log {
-    background: var(--surface2);
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 16px;
-    min-height: 48px;
-    font-family: monospace;
-    line-height: 1.6;
-  }
-  .btn-gdrive {
-    width: 100%; padding: 14px;
-    background: var(--gdrive); color: #fff;
-    font-size: 15px; font-weight: 700;
-    border: none; border-radius: 12px;
-    cursor: pointer; margin-bottom: 10px;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-  }
-  .btn-gdrive:disabled { opacity: 0.5; cursor: default; }
+/* Form */
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 5px; }
+.form-group input, .form-group select {
+  width: 100%; padding: 11px 13px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: 10px; color: var(--text); font-size: 15px;
+  outline: none; -webkit-appearance: none; color-scheme: dark;
+  transition: border-color 0.15s;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+.form-row { display: flex; gap: 8px; }
+.form-row .form-group { flex: 1; }
+.btn-primary {
+  width: 100%; padding: 14px; background: var(--accent); color: #0a0a0a;
+  font-size: 15px; font-weight: 800; border: none; border-radius: 12px;
+  cursor: pointer; margin-top: 6px;
+}
+.btn-cancel { width: 100%; padding: 12px; background: none; color: var(--muted); font-size: 14px; border: none; cursor: pointer; margin-top: 4px; }
+.btn-danger { width: 100%; padding: 13px; background: var(--danger); color: #fff; font-size: 15px; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; margin-bottom: 8px; }
+.btn-secondary { width: 100%; padding: 12px; background: var(--surface2); color: var(--text); font-size: 14px; font-weight: 600; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; margin-top: 6px; }
+.btn-gdrive { width: 100%; padding: 13px; background: var(--gdrive); color: #fff; font-size: 15px; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; margin-bottom: 8px; }
+.drive-info { background: var(--surface2); border-radius: 10px; padding: 12px; font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.6; }
+.drive-info strong { color: var(--text); }
+.sync-log { background: var(--surface2); border-radius: 10px; padding: 10px 12px; font-size: 11px; color: var(--muted); font-family: monospace; margin-bottom: 12px; min-height: 36px; line-height: 1.5; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="header-left">
-    <h1>Season of Strength · 2026</h1>
-    <h2 id="header-exercise">Chest Press</h2>
+  <div class="hdr-left">
+    <div class="hdr-icon" id="hdr-icon">🏋️</div>
+    <div>
+      <div class="hdr-title">Season of Strength · 2026</div>
+      <div class="hdr-name" id="hdr-name">Overview</div>
+    </div>
   </div>
-  <div class="drive-status" id="drive-status-btn" title="Google Drive sync">
+  <div class="drive-btn" id="drive-status-btn">
     <div class="drive-dot"></div>
     <span id="drive-status-text">Drive</span>
   </div>
 </header>
 
-<div class="tabs" id="tabs">
-  <button class="tab active" data-ex="Chest Press">Chest Press</button>
-  <button class="tab" data-ex="Single Arm Row">Single Arm Row</button>
-  <button class="tab" data-ex="Squat">Squat</button>
-  <button class="tab" data-ex="Deadlift">Deadlift</button>
-  <button class="tab" data-ex="Workouts">💪 Workouts</button>
-</div>
-
 <main id="main"></main>
 
-<button class="fab" id="fab">+</button>
+<button class="fab" id="fab" style="display:none">+</button>
+
+<nav id="nav">
+  <button class="nav-btn active" data-ex="Overview">
+    <svg viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
+    Overview
+  </button>
+  <button class="nav-btn" data-ex="Chest Press">
+    <svg viewBox="0 0 24 24"><path d="M6 12h12M3 9l3 3-3 3M21 9l-3 3 3 3"/></svg>
+    Chest
+  </button>
+  <button class="nav-btn" data-ex="Single Arm Row">
+    <svg viewBox="0 0 24 24"><path d="M5 12h14M15 8l4 4-4 4"/><circle cx="5" cy="12" r="2"/></svg>
+    Row
+  </button>
+  <button class="nav-btn" data-ex="Squat">
+    <svg viewBox="0 0 24 24"><path d="M12 4v4M8 14l4-6 4 6M8 14v5M16 14v5"/></svg>
+    Squat
+  </button>
+  <button class="nav-btn" data-ex="Deadlift">
+    <svg viewBox="0 0 24 24"><path d="M5 12h14M5 12V8M19 12V8M8 8H5M19 8h-3M11 8h2"/></svg>
+    Deadlift
+  </button>
+  <button class="nav-btn" data-ex="Workouts">
+    <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Track
+  </button>
+</nav>
 
 <!-- Add/Edit Modal -->
 <div class="overlay" id="modal-overlay">
-  <div class="modal" id="modal">
-    <div class="modal-handle"></div>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
     <h3 id="modal-title">Log Entry</h3>
     <div id="modal-body"></div>
   </div>
@@ -410,10 +308,10 @@
 
 <!-- Delete Confirm -->
 <div class="overlay" id="del-overlay">
-  <div class="delete-confirm">
-    <div class="modal-handle"></div>
+  <div class="sheet" style="text-align:center">
+    <div class="sheet-handle"></div>
     <h3>Delete this entry?</h3>
-    <p>This can't be undone.</p>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:20px">This can't be undone.</p>
     <button class="btn-danger" id="del-confirm-btn">Yes, delete</button>
     <button class="btn-cancel" id="del-cancel-btn">Cancel</button>
   </div>
@@ -421,375 +319,364 @@
 
 <!-- Drive Modal -->
 <div class="overlay" id="drive-overlay">
-  <div class="drive-modal">
-    <div class="modal-handle"></div>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
     <h3>☁️ Google Drive Sync</h3>
-    <p>Your data is saved in <strong>strength-tracker-data.json</strong> in your Google Drive. It syncs automatically every time you log or edit an entry.</p>
-    <div class="drive-info" id="drive-info">
-      <strong>Status:</strong> checking…
-    </div>
+    <div class="drive-info" id="drive-info">checking…</div>
     <div class="sync-log" id="sync-log">Ready.</div>
-    <button class="btn-gdrive" id="drive-sync-now-btn">
-      🔄 Sync Now
-    </button>
-    <button class="btn-secondary" id="drive-restore-btn">
-      📥 Restore from Drive
-    </button>
+    <button class="btn-gdrive" id="drive-sync-now-btn">🔄 Sync Now</button>
+    <button class="btn-secondary" id="drive-restore-btn">📥 Restore from Drive</button>
     <button class="btn-cancel" id="drive-close-btn">Close</button>
   </div>
 </div>
 
 <script>
-// ─────────────────────────────────────────────────────────────
-// CONFIG — paste your Google OAuth Client ID here
-// Get one free at: https://console.cloud.google.com
-// APIs & Services → Credentials → Create OAuth 2.0 Client ID
-// Application type: Web application
-// Authorized JS origins: add  file://  and your domain if hosting
-// ─────────────────────────────────────────────────────────────
 const GDRIVE_CLIENT_ID = '70604738788-r9bhn0bpgjh0vfspqovdecg1c9iun3gg.apps.googleusercontent.com';
 const GDRIVE_SCOPES    = 'https://www.googleapis.com/auth/drive.file';
 const GDRIVE_FILENAME  = 'strength-tracker-data.json';
+const UNILATERAL       = ['Single Arm Row'];
 
-// ── Constants ─────────────────────────────────────────────────
-const UNILATERAL = ['Single Arm Row'];
-
-let state = {
-  activeEx:   'Chest Press',
-  activeWeek: 1,
-  editId:     null,
-  deleteId:   null,
+const EX_META = {
+  'Chest Press':    { icon: '🫸', color: 'var(--chest)',    short: 'Chest'    },
+  'Single Arm Row': { icon: '💪', color: 'var(--row)',      short: 'Row'      },
+  'Squat':          { icon: '🦵', color: 'var(--squat)',    short: 'Squat'    },
+  'Deadlift':       { icon: '🏋️', color: 'var(--deadlift)', short: 'Deadlift' },
+  'Overview':       { icon: '📊', color: 'var(--overview)', short: 'Overview' },
+  'Workouts':       { icon: '✅', color: 'var(--workouts)', short: 'Track'    },
 };
 
-// ── Local Storage ─────────────────────────────────────────────
+let state = { activeEx: 'Overview', activeWeek: 1, editId: null, deleteId: null };
+
+// ── Storage ───────────────────────────────────────────────────
 function loadData() {
   try { return JSON.parse(localStorage.getItem('sos_data') || '{"entries":[],"workouts":[]}'); }
   catch { return { entries: [], workouts: [] }; }
 }
-function saveData(data) {
-  localStorage.setItem('sos_data', JSON.stringify(data));
-}
-function genId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-}
-
-// ── Today's date as YYYY-MM-DD ────────────────────────────────
-function todayStr() {
-  const d = new Date();
-  return d.toISOString().slice(0, 10);
-}
+function saveData(d) { localStorage.setItem('sos_data', JSON.stringify(d)); }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function todayStr() { return new Date().toISOString().slice(0,10); }
 function fmtDate(iso) {
   if (!iso) return '—';
-  const [y, m, d] = iso.split('-');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${months[parseInt(m)-1]} ${parseInt(d)}, ${y}`;
+  const [y,m,d] = iso.split('-');
+  const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${mon[+m-1]} ${+d}`;
 }
 
-// ─────────────────────────────────────────────────────────────
-// GOOGLE DRIVE SYNC
-// Uses Google Identity Services (GIS) + Drive REST v3
-// ─────────────────────────────────────────────────────────────
-let gdriveToken     = null;
-let gdriveFolderIdOrRoot = null;  // we use appDataFolder? No — drive.file scope, root
-let gdriveFileId    = null;
-let syncInProgress  = false;
+// ── Drive ─────────────────────────────────────────────────────
+let gdriveToken = null, gdriveFileId = null, syncInProgress = false;
 
-function setDriveStatus(state, msg) {
-  const btn  = document.getElementById('drive-status-btn');
-  const text = document.getElementById('drive-status-text');
-  btn.className = 'drive-status ' + state;
-  text.textContent = msg;
+function setDriveStatus(s, msg) {
+  document.getElementById('drive-status-btn').className = 'drive-btn ' + s;
+  document.getElementById('drive-status-text').textContent = msg;
 }
-
 function syncLog(msg) {
   const el = document.getElementById('sync-log');
-  if (el) {
-    const ts = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
-    el.textContent = `[${ts}] ${msg}`;
-  }
+  if (el) { const ts = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); el.textContent = `[${ts}] ${msg}`; }
 }
-
-// Load the GIS script lazily
 function loadGIS() {
-  return new Promise((resolve, reject) => {
-    if (window.google && window.google.accounts) { resolve(); return; }
+  return new Promise((res, rej) => {
+    if (window.google?.accounts) { res(); return; }
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
-    s.onload = resolve;
-    s.onerror = () => reject(new Error('Failed to load Google Identity Services'));
+    s.onload = res; s.onerror = () => rej(new Error('Failed to load Google Identity Services'));
     document.head.appendChild(s);
   });
 }
-
 async function getAccessToken() {
-  if (GDRIVE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID_HERE') {
-    throw new Error('No Client ID configured. See setup instructions inside the Drive panel.');
-  }
   await loadGIS();
-  return new Promise((resolve, reject) => {
+  return new Promise((res, rej) => {
     const client = google.accounts.oauth2.initTokenClient({
-      client_id: GDRIVE_CLIENT_ID,
-      scope: GDRIVE_SCOPES,
-      callback: (resp) => {
-        if (resp.error) { reject(new Error(resp.error)); return; }
-        gdriveToken = resp.access_token;
-        resolve(resp.access_token);
-      }
+      client_id: GDRIVE_CLIENT_ID, scope: GDRIVE_SCOPES,
+      callback: r => { if (r.error) { rej(new Error(r.error)); return; } gdriveToken = r.access_token; res(r.access_token); }
     });
     client.requestAccessToken({ prompt: gdriveToken ? '' : 'consent' });
   });
 }
-
 async function findDriveFile(token) {
   const q = encodeURIComponent(`name='${GDRIVE_FILENAME}' and trashed=false`);
-  const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-  const json = await r.json();
-  return json.files && json.files.length ? json.files[0] : null;
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, { headers: { Authorization: `Bearer ${token}` } });
+  const j = await r.json(); return j.files?.length ? j.files[0] : null;
 }
-
 async function uploadToDrive(token, data, fileId) {
   const body = JSON.stringify(data);
   const meta = { name: GDRIVE_FILENAME, mimeType: 'application/json' };
-
-  if (fileId) {
-    // Update existing
-    const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`, {
-      method: 'PATCH',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/related; boundary=bound' },
-      body: `--bound\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--bound\r\nContent-Type: application/json\r\n\r\n${body}\r\n--bound--`
-    });
-    return (await r.json()).id;
-  } else {
-    // Create new
-    const r = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/related; boundary=bound' },
-      body: `--bound\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--bound\r\nContent-Type: application/json\r\n\r\n${body}\r\n--bound--`
-    });
-    const json = await r.json();
-    return json.id;
-  }
+  const method = fileId ? 'PATCH' : 'POST';
+  const url = fileId
+    ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart`
+    : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+  const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/related; boundary=bound' },
+    body: `--bound\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--bound\r\nContent-Type: application/json\r\n\r\n${body}\r\n--bound--` });
+  return (await r.json()).id;
 }
-
 async function downloadFromDrive(token, fileId) {
-  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, { headers: { Authorization: `Bearer ${token}` } });
   return r.json();
 }
-
-async function syncToDrive(silent = false) {
-  if (syncInProgress) return;
-  syncInProgress = true;
-  if (!silent) setDriveStatus('syncing', 'Syncing…');
+async function syncToDrive(silent=false) {
+  if (syncInProgress) return; syncInProgress = true;
+  if (!silent) setDriveStatus('syncing','Syncing…');
   syncLog('Authenticating…');
-
   try {
     const token = await getAccessToken();
-    syncLog('Uploading data…');
-    const data  = loadData();
-    const existing = await findDriveFile(token);
-    gdriveFileId = existing ? existing.id : null;
+    syncLog('Uploading…');
+    const data = loadData();
+    const ex = await findDriveFile(token);
+    gdriveFileId = ex ? ex.id : null;
     gdriveFileId = await uploadToDrive(token, data, gdriveFileId);
-    const now = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
-    setDriveStatus('synced', `Synced ${now}`);
-    syncLog(`✅ Saved to Drive as "${GDRIVE_FILENAME}"`);
-    updateDriveInfo(`Last synced at ${now}`);
-  } catch (err) {
-    setDriveStatus('error', 'Sync failed');
-    syncLog(`❌ ${err.message}`);
-    updateDriveInfo('Not synced — tap Sync Now to retry');
-  } finally {
-    syncInProgress = false;
-  }
+    const now = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    setDriveStatus('synced', `${now}`);
+    syncLog(`✅ Saved to Drive`);
+    updateDriveInfo(`Last synced ${now}`);
+  } catch(err) { setDriveStatus('error','Failed'); syncLog(`❌ ${err.message}`); }
+  finally { syncInProgress = false; }
 }
-
 async function restoreFromDrive() {
   syncLog('Authenticating…');
   try {
-    const token    = await getAccessToken();
-    const existing = await findDriveFile(token);
-    if (!existing) { syncLog('❌ No backup file found in Drive.'); return; }
+    const token = await getAccessToken();
+    const ex = await findDriveFile(token);
+    if (!ex) { syncLog('❌ No backup found.'); return; }
     syncLog('Downloading…');
-    const data = await downloadFromDrive(token, existing.id);
-    if (!data.entries) { syncLog('❌ Invalid backup file.'); return; }
-    saveData(data);
-    syncLog(`✅ Restored ${data.entries.length} entries from Drive.`);
-    render();
-  } catch (err) {
-    syncLog(`❌ ${err.message}`);
-  }
+    const data = await downloadFromDrive(token, ex.id);
+    if (!data.entries) { syncLog('❌ Invalid file.'); return; }
+    saveData(data); syncLog(`✅ Restored ${data.entries.length} entries.`); render();
+  } catch(err) { syncLog(`❌ ${err.message}`); }
 }
-
 function updateDriveInfo(extra) {
-  const el = document.getElementById('drive-info');
-  if (!el) return;
+  const el = document.getElementById('drive-info'); if (!el) return;
   const data = loadData();
-  const clientOk = GDRIVE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID_HERE';
-  el.innerHTML = `
-    <strong>File:</strong> ${GDRIVE_FILENAME}<br>
-    <strong>Entries:</strong> ${data.entries.length}<br>
-    <strong>Client ID:</strong> ${clientOk ? '✅ Configured' : '⚠️ Not set — see note below'}<br>
-    <strong>Drive:</strong> ${extra || 'Not synced yet'}
-  `;
-  if (!clientOk) {
-    el.innerHTML += `<br><br><span style="color:var(--accent)">ℹ️ To enable Drive sync, open this HTML file in a text editor and replace <code>YOUR_GOOGLE_CLIENT_ID_HERE</code> with your OAuth Client ID from <a href="https://console.cloud.google.com" target="_blank" style="color:var(--accent)">console.cloud.google.com</a>.</span>`;
-  }
+  el.innerHTML = `<strong>File:</strong> ${GDRIVE_FILENAME}<br><strong>Entries:</strong> ${data.entries.length}<br><strong>Status:</strong> ${extra||'Not synced yet'}`;
 }
+function saveAndSync(data) { saveData(data); syncToDrive(true); }
 
-// Auto-sync after any data change
-function saveAndSync(data) {
-  saveData(data);
-  syncToDrive(true);  // silent background sync
-}
-
-// ── Rendering ─────────────────────────────────────────────────
+// ── Render ────────────────────────────────────────────────────
 function render() {
-  document.getElementById('header-exercise').textContent =
-    state.activeEx === 'Workouts' ? '💪 Workout Tracker' : state.activeEx;
-  renderTabs();
-  renderMain();
-}
+  const meta = EX_META[state.activeEx] || EX_META['Overview'];
+  document.getElementById('hdr-icon').textContent = meta.icon;
+  document.getElementById('hdr-icon').style.background = meta.color.replace('var(','').replace(')','');
+  document.getElementById('hdr-icon').style.background = `color-mix(in srgb, ${meta.color} 20%, transparent)`;
+  document.getElementById('hdr-name').textContent = state.activeEx;
+  document.getElementById('hdr-name').style.color = meta.color;
+  document.getElementById('fab').style.display = ['Overview','Workouts'].includes(state.activeEx) ? 'none' : 'flex';
 
-function renderTabs() {
-  document.querySelectorAll('.tab').forEach(t => {
-    t.classList.toggle('active', t.dataset.ex === state.activeEx);
-  });
-  document.getElementById('fab').style.display =
-    state.activeEx === 'Workouts' ? 'none' : 'flex';
-}
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.ex === state.activeEx));
 
-function renderMain() {
   const main = document.getElementById('main');
-  if (state.activeEx === 'Workouts') { renderWorkouts(main); return; }
+  if (state.activeEx === 'Overview') renderOverview(main);
+  else if (state.activeEx === 'Workouts') renderWorkouts(main);
+  else renderExercise(main);
+}
 
-  const data    = loadData();
-  const isUni   = UNILATERAL.includes(state.activeEx);
-  const allEx   = data.entries.filter(e => e.exercise === state.activeEx);
-  const weeksWithData = new Set(allEx.map(e => e.week));
-  const pct = Math.min(100, Math.round((weeksWithData.size / 8) * 100));
+// ── Overview ──────────────────────────────────────────────────
+function renderOverview(main) {
+  const data = loadData();
+  const exList = ['Chest Press','Single Arm Row','Squat','Deadlift'];
+  const totalEntries = data.entries.length;
+  const weeksActive = new Set(data.entries.map(e => e.week)).size;
+  const workoutsDone = (data.workouts||[]).length;
 
-  let html = `
-    <div class="progress-section">
-      <div class="progress-label"><span>Progress</span><span>${weeksWithData.size}/8 weeks logged</span></div>
-      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+  let html = `<div class="page">
+    <div class="summary-card">
+      <div class="summary-stat"><div class="ss-val">${totalEntries}</div><div class="ss-label">Entries</div></div>
+      <div class="summary-stat"><div class="ss-val">${weeksActive}</div><div class="ss-label">Weeks Active</div></div>
+      <div class="summary-stat"><div class="ss-val">${workoutsDone}</div><div class="ss-label">Workouts</div></div>
     </div>
-    <p class="section-label">Week</p>
-    <div class="week-strip">
-  `;
-  for (let w = 1; w <= 8; w++) {
-    const lbl    = w <= 2 ? 'Start' : w <= 6 ? 'Build' : 'Finish';
-    const hasDot = weeksWithData.has(w) ? 'has-data' : '';
-    const active = state.activeWeek === w ? 'active' : '';
-    html += `<button class="week-btn ${hasDot} ${active}" data-week="${w}">${w}<span>${lbl}</span></button>`;
-  }
-  html += `</div><p class="section-label">Entries — Week ${state.activeWeek}</p>`;
+    <div class="overview-grid">`;
 
+  exList.forEach(ex => {
+    const meta = EX_META[ex];
+    const entries = data.entries.filter(e => e.exercise === ex);
+    const weeksLogged = new Set(entries.map(e => e.week)).size;
+    const pct = Math.round((weeksLogged / 8) * 100);
+
+    // Best score
+    let bestScore = 0, bestWeek = null;
+    entries.forEach(e => {
+      const s = (e.weight||0) * (e.reps||0);
+      if (s > bestScore) { bestScore = s; bestWeek = e.week; }
+    });
+
+    // Mini sparkline data: avg score per week
+    const weekScores = [];
+    for (let w = 1; w <= 8; w++) {
+      const we = entries.filter(e => e.week === w);
+      if (we.length) {
+        const avg = we.reduce((s,e) => s + (e.weight||0)*(e.reps||0), 0) / we.length;
+        weekScores.push({ w, v: avg });
+      } else {
+        weekScores.push({ w, v: null });
+      }
+    }
+
+    const svgLine = buildSparkline(weekScores, meta.color);
+
+    html += `<div class="ov-card" onclick="goToEx('${ex}')">
+      <div class="ov-card-header">
+        <div class="ov-icon" style="background:color-mix(in srgb, ${meta.color} 18%, transparent)">${meta.icon}</div>
+        <div><div class="ov-name">${meta.short}</div><div class="ov-sub">${weeksLogged}/8 weeks</div></div>
+      </div>
+      ${svgLine}
+      <div class="ov-best">${bestScore ? `Best: <strong>${bestScore}</strong> pts` : '<span style="color:var(--muted2)">No data yet</span>'}</div>
+      <div class="ov-progress-wrap">
+        <div class="ov-prog-bar"><div class="ov-prog-fill" style="width:${pct}%;background:${meta.color}"></div></div>
+      </div>
+    </div>`;
+  });
+
+  html += `</div></div>`;
+  main.innerHTML = html;
+}
+
+function buildSparkline(weekScores, color) {
+  const valid = weekScores.filter(p => p.v !== null);
+  if (valid.length < 2) {
+    return `<svg class="mini-chart" viewBox="0 0 100 40">
+      <text x="50" y="24" text-anchor="middle" font-size="9" fill="#444">No data yet</text>
+    </svg>`;
+  }
+  const vals = valid.map(p => p.v);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const range = max - min || 1;
+  const W = 100, H = 40, PAD = 4;
+  const pts = weekScores.map((p, i) => {
+    const x = PAD + (i / 7) * (W - PAD*2);
+    const y = p.v !== null ? H - PAD - ((p.v - min) / range) * (H - PAD*2) : null;
+    return { x, y, v: p.v };
+  });
+
+  // Build path through non-null points
+  let d = '';
+  pts.forEach((p, i) => {
+    if (p.y === null) return;
+    const cmd = (d === '' || pts.slice(0,i).every(pp => pp.y === null)) ? 'M' : 'L';
+    d += `${cmd}${p.x.toFixed(1)},${p.y.toFixed(1)} `;
+  });
+
+  // Dots for data points
+  let dots = '';
+  pts.forEach(p => {
+    if (p.y === null) return;
+    dots += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2" fill="${color}"/>`;
+  });
+
+  return `<svg class="mini-chart" viewBox="0 0 ${W} ${H}">
+    <path d="${d.trim()}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+    ${dots}
+  </svg>`;
+}
+
+function goToEx(ex) {
+  state.activeEx = ex;
+  state.activeWeek = 1;
+  render();
+}
+
+// ── Exercise View ─────────────────────────────────────────────
+function renderExercise(main) {
+  const data = loadData();
+  const isUni = UNILATERAL.includes(state.activeEx);
+  const allEx = data.entries.filter(e => e.exercise === state.activeEx);
+  const weeksWithData = new Set(allEx.map(e => e.week));
+  const meta = EX_META[state.activeEx];
+
+  // Week timeline
+  let wtHtml = '<div class="week-timeline">';
+  for (let w = 1; w <= 8; w++) {
+    const phase = w <= 2 ? 'Start' : w <= 6 ? 'Build' : 'End';
+    const hasData = weeksWithData.has(w) ? 'has-data' : '';
+    const active = state.activeWeek === w ? 'active' : '';
+    wtHtml += `<button class="wt-cell ${hasData} ${active}" data-week="${w}" style="color:${meta.color}">
+      <span class="wt-num">${w}</span>
+      <span class="wt-dot"></span>
+      <span class="wt-phase">${phase}</span>
+    </button>`;
+  }
+  wtHtml += '</div>';
+
+  // Week entries
   const weekEntries = allEx
     .filter(e => e.week === state.activeWeek)
-    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
+    .sort((a,b) => (b.date||'').localeCompare(a.date||'') || b.ts - a.ts);
+
+  let entriesHtml = `<div class="entries-header">
+    <span class="entries-title">Week ${state.activeWeek} entries</span>
+    <span class="entry-count">${weekEntries.length} logged</span>
+  </div>`;
 
   if (weekEntries.length === 0) {
-    html += `<div class="empty"><div class="empty-icon">📋</div><p>No entries for Week ${state.activeWeek} yet.<br>Tap + to log your first set.</p></div>`;
+    entriesHtml += `<div class="empty"><div class="empty-icon">${meta.icon}</div><p>Nothing logged for Week ${state.activeWeek} yet.<br>Tap + to add an entry.</p></div>`;
   } else {
     weekEntries.forEach(e => {
-      const dateLabel = fmtDate(e.date);
-      if (isUni) {
-        html += `<div class="entry-card">
-          <div class="card-header">
-            <span class="card-date">${dateLabel}</span>
-            <div class="card-actions">
-              <button onclick="openEdit('${e.id}')" title="Edit">✏️</button>
-              <button onclick="openDelete('${e.id}')" title="Delete">🗑️</button>
-            </div>
+      const armTag = isUni && e.arm ? `<span class="arm-tag">${e.arm}</span>` : '';
+      const score = (e.weight||0) * (e.reps||0);
+      entriesHtml += `<div class="entry-card">
+        <div class="entry-card-left">
+          <div class="entry-date-row">
+            <span class="entry-date">${fmtDate(e.date)}</span>${armTag}
           </div>
-          <div class="arm-section">
-            <div class="arm-label">Left Arm</div>
-            <div class="entry-row">
-              <div class="entry-chip"><span class="chip-label">Weight</span><span class="chip-val">${e.leftWeight} lbs</span></div>
-              <div class="entry-chip"><span class="chip-label">Reps</span><span class="chip-val">${e.leftReps}</span></div>
-              <div class="entry-chip score-chip"><span class="chip-label">Score</span><span class="chip-val">${e.leftWeight * e.leftReps}</span></div>
-            </div>
+          <div class="entry-stats">
+            <div class="stat-pill"><span class="sv">${e.weight}</span><span class="sl">lbs</span></div>
+            <div class="stat-pill"><span class="sv">${e.reps}</span><span class="sl">reps</span></div>
+            <div class="stat-pill score-pill"><span class="sv">${score}</span><span class="sl">score</span></div>
           </div>
-          <div class="arm-section">
-            <div class="arm-label">Right Arm</div>
-            <div class="entry-row">
-              <div class="entry-chip"><span class="chip-label">Weight</span><span class="chip-val">${e.rightWeight} lbs</span></div>
-              <div class="entry-chip"><span class="chip-label">Reps</span><span class="chip-val">${e.rightReps}</span></div>
-              <div class="entry-chip score-chip"><span class="chip-label">Score</span><span class="chip-val">${e.rightWeight * e.rightReps}</span></div>
-            </div>
-          </div>
-        </div>`;
-      } else {
-        html += `<div class="entry-card">
-          <div class="card-header">
-            <span class="card-date">${dateLabel}</span>
-            <div class="card-actions">
-              <button onclick="openEdit('${e.id}')" title="Edit">✏️</button>
-              <button onclick="openDelete('${e.id}')" title="Delete">🗑️</button>
-            </div>
-          </div>
-          <div class="entry-row">
-            <div class="entry-chip"><span class="chip-label">Weight</span><span class="chip-val">${e.weight} lbs</span></div>
-            <div class="entry-chip"><span class="chip-label">Reps</span><span class="chip-val">${e.reps}</span></div>
-            <div class="entry-chip score-chip"><span class="chip-label">Strength Score</span><span class="chip-val">${e.weight * e.reps}</span></div>
-          </div>
-        </div>`;
-      }
+        </div>
+        <div class="entry-card-right">
+          <button class="icon-btn" onclick="openEdit('${e.id}')">✏️</button>
+          <button class="icon-btn" onclick="openDelete('${e.id}')">🗑️</button>
+        </div>
+      </div>`;
     });
   }
 
-  main.innerHTML = html;
-  main.querySelectorAll('.week-btn').forEach(btn => {
+  main.innerHTML = `<div class="page">${wtHtml}${entriesHtml}</div>`;
+
+  main.querySelectorAll('.wt-cell').forEach(btn => {
     btn.addEventListener('click', () => { state.activeWeek = parseInt(btn.dataset.week); render(); });
   });
 }
 
+// ── Workouts ──────────────────────────────────────────────────
 function renderWorkouts(main) {
-  const data     = loadData();
-  const done     = new Set(data.workouts || []);
-  const total    = 20;
-  const doneCount = done.size;
-  const pct      = Math.round((doneCount / total) * 100);
+  const data = loadData();
+  const done = new Set(data.workouts||[]);
+  const pct = Math.round((done.size/20)*100);
+  let dots = '';
+  for (let i=1; i<=20; i++) dots += `<div class="${done.has(i)?'dot done':'dot'}" data-n="${i}">${i}</div>`;
 
-  let html = `
-    <div class="progress-section">
-      <div class="progress-label"><span>Workout Tracker</span><span>${doneCount}/${total} complete</span></div>
-      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+  main.innerHTML = `<div class="page">
+    <div class="prog-row">
+      <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
+      <div class="prog-pct">${pct}%</div>
     </div>
-    <div class="workout-tracker">
-      <h4>Complete 12–20 workouts over 8 weeks · tap to toggle</h4>
-      <div class="dot-grid">
-  `;
-  for (let i = 1; i <= total; i++) {
-    html += `<div class="${done.has(i) ? 'dot done' : 'dot'}" data-n="${i}">${i}</div>`;
-  }
-  html += `</div></div>`;
-  main.innerHTML = html;
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;">
+      <div class="wk-header">
+        <div>
+          <div class="wk-title">Workout Tracker</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Tap to mark complete</div>
+        </div>
+        <div style="text-align:right"><div class="wk-count">${done.size}</div><div class="wk-sub">of 20 done</div></div>
+      </div>
+      <div class="dot-grid">${dots}</div>
+    </div>
+  </div>`;
 
   main.querySelectorAll('.dot').forEach(dot => {
     dot.addEventListener('click', () => {
       const n = parseInt(dot.dataset.n);
-      const d = loadData();
-      const s = new Set(d.workouts || []);
+      const d = loadData(); const s = new Set(d.workouts||[]);
       if (s.has(n)) s.delete(n); else s.add(n);
-      d.workouts = [...s];
-      saveAndSync(d);
-      render();
+      d.workouts = [...s]; saveAndSync(d); render();
     });
   });
 }
 
-// ── Modal ─────────────────────────────────────────────────────
+// ── Modal / Form ──────────────────────────────────────────────
 function openAdd() {
   state.editId = null;
   document.getElementById('modal-title').textContent = `Log ${state.activeEx}`;
   buildForm(null);
   document.getElementById('modal-overlay').classList.add('open');
 }
-
 function openEdit(id) {
   state.editId = id;
   const entry = loadData().entries.find(e => e.id === id);
@@ -797,161 +684,94 @@ function openEdit(id) {
   buildForm(entry);
   document.getElementById('modal-overlay').classList.add('open');
 }
-
 function buildForm(entry) {
   const isUni = UNILATERAL.includes(state.activeEx);
-  const e     = entry || {};
-  let weekOpts = '';
-  for (let w = 1; w <= 8; w++)
-    weekOpts += `<option value="${w}" ${(e.week || state.activeWeek) == w ? 'selected' : ''}>Week ${w}</option>`;
-
+  const e = entry || {};
+  let wkOpts = '';
+  for (let w=1; w<=8; w++) wkOpts += `<option value="${w}" ${(e.week||state.activeWeek)==w?'selected':''}>Week ${w}</option>`;
   const dateVal = e.date || todayStr();
+  const armVal = e.arm || 'Left Arm';
 
-  let html = `
-    <div class="form-row">
-      <div class="form-group">
-        <label>Date</label>
-        <input type="date" id="f-date" value="${dateVal}">
-      </div>
-      <div class="form-group">
-        <label>Week</label>
-        <select id="f-week">${weekOpts}</select>
-      </div>
-    </div>
-  `;
+  let html = `<div class="form-row">
+    <div class="form-group"><label>Date</label><input type="date" id="f-date" value="${dateVal}"></div>
+    <div class="form-group"><label>Week</label><select id="f-week">${wkOpts}</select></div>
+  </div>`;
 
   if (isUni) {
-    html += `
-      <div class="arm-divider">Left Arm</div>
-      <div class="form-row">
-        <div class="form-group"><label>Weight (lbs)</label><input type="number" id="f-lw" inputmode="decimal" placeholder="35" value="${e.leftWeight||''}"></div>
-        <div class="form-group"><label>Reps</label><input type="number" id="f-lr" inputmode="numeric" placeholder="10" value="${e.leftReps||''}"></div>
-      </div>
-      <div class="arm-divider">Right Arm</div>
-      <div class="form-row">
-        <div class="form-group"><label>Weight (lbs)</label><input type="number" id="f-rw" inputmode="decimal" placeholder="35" value="${e.rightWeight||''}"></div>
-        <div class="form-group"><label>Reps</label><input type="number" id="f-rr" inputmode="numeric" placeholder="10" value="${e.rightReps||''}"></div>
-      </div>
-    `;
-  } else {
-    html += `
-      <div class="form-row">
-        <div class="form-group"><label>Weight (lbs)</label><input type="number" id="f-w" inputmode="decimal" placeholder="45" value="${e.weight||''}"></div>
-        <div class="form-group"><label>Reps</label><input type="number" id="f-r" inputmode="numeric" placeholder="10" value="${e.reps||''}"></div>
-      </div>
-    `;
+    html += `<div class="form-group"><label>Arm</label>
+      <select id="f-arm">
+        <option value="Left Arm" ${armVal==='Left Arm'?'selected':''}>Left Arm</option>
+        <option value="Right Arm" ${armVal==='Right Arm'?'selected':''}>Right Arm</option>
+      </select></div>`;
   }
-
-  html += `
-    <button class="btn-primary" id="modal-save">Save Entry</button>
-    <button class="btn-cancel" id="modal-cancel">Cancel</button>
-  `;
+  html += `<div class="form-row">
+    <div class="form-group"><label>Weight (lbs)</label><input type="number" id="f-w" inputmode="decimal" placeholder="${isUni?'35':'45'}" value="${e.weight||''}"></div>
+    <div class="form-group"><label>Reps</label><input type="number" id="f-r" inputmode="numeric" placeholder="10" value="${e.reps||''}"></div>
+  </div>
+  <button class="btn-primary" id="modal-save">Save Entry</button>
+  <button class="btn-cancel" id="modal-cancel">Cancel</button>`;
 
   document.getElementById('modal-body').innerHTML = html;
   document.getElementById('modal-save').addEventListener('click', saveEntry);
   document.getElementById('modal-cancel').addEventListener('click', closeModal);
 }
-
 function saveEntry() {
   const isUni = UNILATERAL.includes(state.activeEx);
-  const week  = parseInt(document.getElementById('f-week').value);
-  const date  = document.getElementById('f-date').value;
-
-  let newEntry;
-  if (isUni) {
-    const lw = parseFloat(document.getElementById('f-lw').value);
-    const lr = parseInt(document.getElementById('f-lr').value);
-    const rw = parseFloat(document.getElementById('f-rw').value);
-    const rr = parseInt(document.getElementById('f-rr').value);
-    if (!lw || !lr || !rw || !rr) { alert('Fill in all fields.'); return; }
-    newEntry = { leftWeight: lw, leftReps: lr, rightWeight: rw, rightReps: rr };
-  } else {
-    const w = parseFloat(document.getElementById('f-w').value);
-    const r = parseInt(document.getElementById('f-r').value);
-    if (!w || !r) { alert('Fill in all fields.'); return; }
-    newEntry = { weight: w, reps: r };
-  }
-
+  const week = parseInt(document.getElementById('f-week').value);
+  const date = document.getElementById('f-date').value;
+  const w = parseFloat(document.getElementById('f-w').value);
+  const r = parseInt(document.getElementById('f-r').value);
+  if (!w || !r) { alert('Fill in weight and reps.'); return; }
+  const arm = isUni ? document.getElementById('f-arm').value : null;
+  const newEntry = { weight: w, reps: r, ...(arm ? {arm} : {}) };
   const data = loadData();
-
   if (state.editId) {
     const idx = data.entries.findIndex(e => e.id === state.editId);
     if (idx >= 0) data.entries[idx] = { ...data.entries[idx], ...newEntry, week, date };
   } else {
     data.entries.push({ id: genId(), exercise: state.activeEx, week, date, ts: Date.now(), ...newEntry });
   }
-
-  saveAndSync(data);
-  state.activeWeek = week;
-  closeModal();
-  render();
+  saveAndSync(data); state.activeWeek = week; closeModal(); render();
 }
-
-function closeModal() {
-  document.getElementById('modal-overlay').classList.remove('open');
-  state.editId = null;
-}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); state.editId = null; }
 
 // ── Delete ────────────────────────────────────────────────────
-function openDelete(id) {
-  state.deleteId = id;
-  document.getElementById('del-overlay').classList.add('open');
-}
-
+function openDelete(id) { state.deleteId = id; document.getElementById('del-overlay').classList.add('open'); }
 document.getElementById('del-confirm-btn').addEventListener('click', () => {
   if (!state.deleteId) return;
-  const data = loadData();
-  data.entries = data.entries.filter(e => e.id !== state.deleteId);
-  state.deleteId = null;
-  document.getElementById('del-overlay').classList.remove('open');
-  saveAndSync(data);
-  render();
+  const data = loadData(); data.entries = data.entries.filter(e => e.id !== state.deleteId);
+  state.deleteId = null; document.getElementById('del-overlay').classList.remove('open');
+  saveAndSync(data); render();
 });
-document.getElementById('del-cancel-btn').addEventListener('click', () => {
-  state.deleteId = null;
-  document.getElementById('del-overlay').classList.remove('open');
-});
+document.getElementById('del-cancel-btn').addEventListener('click', () => { state.deleteId = null; document.getElementById('del-overlay').classList.remove('open'); });
 
-// ── Drive Modal ───────────────────────────────────────────────
+// ── Drive modal ───────────────────────────────────────────────
 document.getElementById('drive-status-btn').addEventListener('click', () => {
   updateDriveInfo(document.getElementById('drive-status-text').textContent);
   document.getElementById('sync-log').textContent = 'Ready.';
   document.getElementById('drive-overlay').classList.add('open');
 });
-document.getElementById('drive-close-btn').addEventListener('click', () => {
-  document.getElementById('drive-overlay').classList.remove('open');
-});
-document.getElementById('drive-sync-now-btn').addEventListener('click', () => {
-  syncToDrive(false);
-});
-document.getElementById('drive-restore-btn').addEventListener('click', () => {
-  restoreFromDrive();
-});
+document.getElementById('drive-close-btn').addEventListener('click', () => document.getElementById('drive-overlay').classList.remove('open'));
+document.getElementById('drive-sync-now-btn').addEventListener('click', () => syncToDrive(false));
+document.getElementById('drive-restore-btn').addEventListener('click', restoreFromDrive);
 
-// ── Tab & FAB bindings ────────────────────────────────────────
-document.getElementById('fab').addEventListener('click', openAdd);
-document.getElementById('tabs').addEventListener('click', (e) => {
-  const btn = e.target.closest('.tab');
-  if (!btn) return;
-  state.activeEx = btn.dataset.ex;
-  state.activeWeek = 1;
-  render();
+// ── Nav ───────────────────────────────────────────────────────
+document.getElementById('nav').addEventListener('click', e => {
+  const btn = e.target.closest('.nav-btn'); if (!btn) return;
+  state.activeEx = btn.dataset.ex; state.activeWeek = 1; render();
 });
+document.getElementById('fab').addEventListener('click', openAdd);
 
 // overlay tap-to-close
 ['modal-overlay','del-overlay','drive-overlay'].forEach(id => {
-  document.getElementById(id).addEventListener('click', (e) => {
+  document.getElementById(id).addEventListener('click', e => {
     if (e.target.id === id) {
       if (id === 'modal-overlay') closeModal();
-      else {
-        document.getElementById(id).classList.remove('open');
-        if (id === 'del-overlay') state.deleteId = null;
-      }
+      else { document.getElementById(id).classList.remove('open'); if (id==='del-overlay') state.deleteId=null; }
     }
   });
 });
 
-// ── Init ──────────────────────────────────────────────────────
 render();
 </script>
 </body>
